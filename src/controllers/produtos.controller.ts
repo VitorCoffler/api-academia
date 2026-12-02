@@ -1,5 +1,5 @@
 import express, { type Request, type Response } from "express";
-import * as repositorioProduto from "../repositorios/produtos.repositorio";
+import * as repositorioProduto from "../repositorios/planos.repositorio";
 import { tratarErros } from "../middlewares/tratar-erros";
 import { exigirJson } from "../middlewares/exigir-json";
 import { registrarRequisicao } from "../middlewares/registrar-requisicao";

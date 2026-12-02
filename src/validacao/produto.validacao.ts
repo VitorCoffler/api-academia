@@ -12,7 +12,7 @@ export function lerId(text:String): number | undefined {
     return id;
 }
 
-export function ehProdutoParcial(valor: unknown): valor is PlanosParcial {
+export function ehPlanoParcial(valor: unknown): valor is PlanosParcial {
     if (typeof valor !== 'object' || valor == null) {
         return false;
     }
@@ -26,7 +26,7 @@ export function ehProdutoParcial(valor: unknown): valor is PlanosParcial {
     )
 }
 
-export function ehProdutoNovo(valor:unknown): valor is PlanosNovo {
+export function ehPlanoNovo(valor:unknown): valor is PlanosNovo {
     if (typeof valor !== 'object' || valor == null) {
         return false;
     }

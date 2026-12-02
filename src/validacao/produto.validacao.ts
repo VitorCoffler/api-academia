@@ -1,5 +1,5 @@
 import { futimes } from "node:fs";
-import { CampoOrdenacao, ProdutoNovo, ProdutoParcial } from "../tipos/produto";
+import { CampoOrdenacao, PlanosNovo, PlanosParcial } from "../tipos/plano";
 
 
 export function lerId(text:String): number | undefined {
@@ -12,7 +12,7 @@ export function lerId(text:String): number | undefined {
     return id;
 }
 
-export function ehProdutoParcial(valor: unknown): valor is ProdutoParcial {
+export function ehProdutoParcial(valor: unknown): valor is PlanosParcial {
     if (typeof valor !== 'object' || valor == null) {
         return false;
     }
@@ -26,7 +26,7 @@ export function ehProdutoParcial(valor: unknown): valor is ProdutoParcial {
     )
 }
 
-export function ehProdutoNovo(valor:unknown): valor is ProdutoNovo {
+export function ehProdutoNovo(valor:unknown): valor is PlanosNovo {
     if (typeof valor !== 'object' || valor == null) {
         return false;
     }

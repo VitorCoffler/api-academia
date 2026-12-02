@@ -3,7 +3,7 @@ import * as repositorioProduto from "../repositorios/produtos.repositorio";
 import { tratarErros } from "../middlewares/tratar-erros";
 import { exigirJson } from "../middlewares/exigir-json";
 import { registrarRequisicao } from "../middlewares/registrar-requisicao";
-import {Produto, ProdutoParcial, ProdutoNovo } from "../tipos/produto";
+import {Produto, ProdutoParcial, ProdutoNovo } from "../tipos/plano";
 import { HttpStatus } from "../tipos/http";
 import {
   ehProdutoNovo,

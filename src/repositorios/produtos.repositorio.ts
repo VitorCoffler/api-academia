@@ -4,7 +4,7 @@ import {
   ProdutoParcial,
   FiltrosProduto,
   Pagina,
-} from "../tipos/produto";
+} from "../tipos/plano";
 import { ehProdutoNovo } from "../validacao/produto.validacao";
 
 const produtos: Produto[] = [

@@ -1,5 +1,5 @@
 import { Categoria, CategoriaNova, CategoriaParcial, FiltroCategoria } from "../tipos/categoria";
-import { Pagina } from "../tipos/produto";
+import { Pagina } from "../tipos/plano";
 const categorias: Categoria[] = [
   { id: 1, nome: "auxiliares" },
   { id: 2, nome: "Monitores" },

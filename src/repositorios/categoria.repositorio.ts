@@ -1,10 +1,10 @@
 import { Categoria, CategoriaNova, CategoriaParcial, FiltroCategoria } from "../tipos/categoria";
 import { Pagina } from "../tipos/plano";
 const categorias: Categoria[] = [
-  { id: 1, nome: "auxiliares" },
-  { id: 2, nome: "Monitores" },
-  { id: 3, nome: "Mouse" },
-  { id: 4, nome: "Notebook" },
+  { id: 1, nome: "Musculação" },
+  { id: 2, nome: "Funcional" },
+  { id: 3, nome: "Cardio" },
+  { id: 4, nome: "Crossfit" },
 ];
 
 const PROXIMO_ID = 5;

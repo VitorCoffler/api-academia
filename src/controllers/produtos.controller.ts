@@ -3,11 +3,11 @@ import * as repositorioProduto from "../repositorios/planos.repositorio";
 import { tratarErros } from "../middlewares/tratar-erros";
 import { exigirJson } from "../middlewares/exigir-json";
 import { registrarRequisicao } from "../middlewares/registrar-requisicao";
-import {Produto, ProdutoParcial, ProdutoNovo } from "../tipos/plano";
+import {Planos, PlanosParcial, PlanosNovo } from "../tipos/plano";
 import { HttpStatus } from "../tipos/http";
 import {
-  ehProdutoNovo,
-  ehProdutoParcial,
+  ehPlanoNovo,
+  ehPlanoParcial,
   lerId,
   ehCampoOrdenacao,
   lerInteiro,
@@ -65,7 +65,6 @@ export function listarProdutos(req: Request, res: Response): void {
     direcao,
     pagina,
     limite,
-    emEstoque,
   });
 
   res.status(HttpStatus.ok).json(resultado);
@@ -75,7 +74,7 @@ export function listarProdutos(req: Request, res: Response): void {
 export function estatisticaProdutos(req: Request, res: Response): void {
   const valorEmEstoque = repositorioProduto
     .listar()
-    .reduce((total, produto) => total + produto.preco * produto.estoque, 0);
+    .reduce((total, produto) => total + produto.valorMensal * produto.duracaoMeses, 0);
   res
     .status(HttpStatus.ok)
     .json({ Total: repositorioProduto.listar().length, valorEmEstoque });
@@ -106,16 +105,16 @@ export function buscarProduto(req: Request<{ id: string }>, res: Response): void
 export function criarProduto(req: Request, res: Response): void {
   const corpo: unknown = req.body;
 
-  if (!ehProdutoNovo(corpo)) {
+  if (!ehPlanoNovo(corpo)) {
     res.status(HttpStatus.badRequest).json({ erro: "Corpo inválido" });
   }
 
-  const novo: Produto = repositorioProduto.criar({
-    ...(corpo as ProdutoNovo),
+  /*const novo: Planos = repositorioProduto.criar({
+    ...(corpo as PlanosNovo),
     estoque: 0,
-  });
+  });*/
 
-  res.status(HttpStatus.created).location(`/produtos/${novo.id}`).json(novo);
+  //res.status(HttpStatus.created).location(`/produtos/${novo.id}`).json(novo);
 }
 
 export function substituirProduto(req: Request<{ id: string }>, res: Response) {
@@ -126,7 +125,7 @@ export function substituirProduto(req: Request<{ id: string }>, res: Response) {
     throw new ErroHttp(HttpStatus.badRequest, 'Id inválido');
   }
 
-  if (!ehProdutoNovo(corpo)) {
+  if (!ehPlanoNovo(corpo)) {
     throw new ErroHttp(HttpStatus.invalidEntity, 'corpo inválido');
   }
 
@@ -140,7 +139,7 @@ export function substituirProduto(req: Request<{ id: string }>, res: Response) {
 
 export function atualizarProduto(req: Request<{ id: string }>, res: Response): void {
   const id = lerId(req.params.id);
-  const body: unknown = ehProdutoParcial(req.params);
+  const body: unknown = ehPlanoParcial(req.params);
 
   if (!id) {
     throw new ErroHttp(HttpStatus.badRequest, 'Id inválido');

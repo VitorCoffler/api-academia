@@ -20,11 +20,11 @@ export function tratarErros(erro: unknown, req: Request, res: Response, next: Ne
     // 3. Qualquer outra coisa é uma falha inesperada
     console.error(erro);
     if (ambiente.emProducao) {
-        res.status(HttpStatus.ErroInterno).json({ erro: 'Erro interno do servidor' });
+        res.status(HttpStatus.internalError).json({ erro: 'Erro interno do servidor' });
         return;
     }
     // Só em desenvolvimento: ajuda a depurar sem abrir o terminal
-    res.status(HttpStatus.ErroInterno).json({
+    res.status(HttpStatus.internalError).json({
         erro: 'Erro interno do servidor',
         detalhe: String(erro),
     });

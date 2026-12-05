@@ -32,7 +32,7 @@ export function buscarId(id: number): Planos | undefined {
 }
 
 export function criar(dados: PlanosNovo): Planos {
-  const novo: Planos = { id: proximoId, ...dados };
+  const novo: Planos = { id: proximoId++, ...dados };
   planos.push(novo);
   return novo;
 }
@@ -98,11 +98,10 @@ export function pesquisar(filtros: FiltrosPlanos): Pagina<Planos> {
       return false;
     }
 
-    if (filtros.ativo == false && plano.ativo == false) {
-      return true;
-    }
-
-    if (filtros.ativo === true && plano.ativo === false) {
+    if (
+      filtros.ativo !== undefined &&
+      plano.ativo !== filtros.ativo
+    ) {
       return false;
     }
     return true;

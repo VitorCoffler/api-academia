@@ -58,9 +58,9 @@ export function atualizar(
     return undefined;
   }
 
-  const produtoAtualizado: Planos = { ...plano, ...dados, id };
-  planos[plano.id] = produtoAtualizado;
-  return produtoAtualizado;
+  const planoAtualizado: Planos = { ...plano, ...dados, id };
+  planos[plano.id] = planoAtualizado;
+  return planoAtualizado;
 }
 
 export function substituir(

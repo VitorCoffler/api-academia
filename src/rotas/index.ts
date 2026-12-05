@@ -1,5 +1,5 @@
 import { Router } from "express";
-import {produtosRotas} from './produtos.rotas';
+import {produtosRotas} from './planos.rotas';
 import { categoriasRotas } from "./categorias.rotas";
 
 export const rotas = Router();

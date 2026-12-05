@@ -1,5 +1,5 @@
 import express, { type Request, type Response } from "express";
-import * as repositorioProduto from "../repositorios/planos.repositorio";
+import * as repositorioPlano from "../repositorios/planos.repositorio";
 import { tratarErros } from "../middlewares/tratar-erros";
 import { exigirJson } from "../middlewares/exigir-json";
 import { registrarRequisicao } from "../middlewares/registrar-requisicao";
@@ -28,7 +28,7 @@ export function obterId(req:RequisicaoComId):number {
     return id;
 }
 
-export function listarProdutos(req: Request, res: Response): void {
+export function listarPlanos(req: Request, res: Response): void {
   const pagina = lerInteiro(req.query.pagina, 1);
   const limite = lerInteiro(req.query.limite, 10);
   const precoMin = lerNumero(req.query.precoMin);
@@ -57,7 +57,7 @@ export function listarProdutos(req: Request, res: Response): void {
     throw new ErroHttp(HttpStatus.badRequest, 'emEstoque deve ser boolean')
   }
 
-  const resultado = repositorioProduto.pesquisar({
+  const resultado = repositorioPlano.pesquisar({
     busca: lerTexto(req.query.busca),
     precoMin,
     precoMax,
@@ -71,45 +71,45 @@ export function listarProdutos(req: Request, res: Response): void {
 }
 
 
-export function estatisticaProdutos(req: Request, res: Response): void {
-  const valorEmEstoque = repositorioProduto
+export function estatisticaPlanos(req: Request, res: Response): void {
+  const valorEmEstoque = repositorioPlano
     .listar()
-    .reduce((total, produto) => total + produto.valorMensal * produto.duracaoMeses, 0);
+    .reduce((total, plano) => total + plano.valorMensal * plano.duracaoMeses, 0);
   res
     .status(HttpStatus.ok)
-    .json({ Total: repositorioProduto.listar().length, valorEmEstoque });
+    .json({ Total: repositorioPlano.listar().length, valorEmEstoque });
 }
 
-/*function listarProdutos(req: Request, res: Response): void {
-  res.status(httpStatus.ok).json(repositorioProduto.listar());
+/*function listarPlanos(req: Request, res: Response): void {
+  res.status(httpStatus.ok).json(repositorioPlano.listar());
 }
 */
 
 
-export function buscarProduto(req: Request<{ id: string }>, res: Response): void {
+export function buscarPlano(req: Request<{ id: string }>, res: Response): void {
   const id = lerId(req.params.id);
 
   if (id === undefined) {
     throw new ErroHttp(HttpStatus.badRequest, "Id inválido");
   }
 
-  const produto = repositorioProduto.buscarId(id);
+  const plano = repositorioPlano.buscarId(id);
 
-  if (!produto) {
-    throw new ErroHttp(HttpStatus.notFound, "Produto não encontrado");
+  if (!plano) {
+    throw new ErroHttp(HttpStatus.notFound, "Plano não encontrado");
   }
 
-  res.status(HttpStatus.ok).json(produto);
+  res.status(HttpStatus.ok).json(plano);
 }
 
-export function criarProduto(req: Request, res: Response): void {
+export function criarPlano(req: Request, res: Response): void {
   const corpo: unknown = req.body;
 
   if (!ehPlanoNovo(corpo)) {
     res.status(HttpStatus.badRequest).json({ erro: "Corpo inválido" });
   }
 
-  /*const novo: Planos = repositorioProduto.criar({
+  /*const novo: Planos = repositorioPlano.criar({
     ...(corpo as PlanosNovo),
     estoque: 0,
   });*/
@@ -117,11 +117,11 @@ export function criarProduto(req: Request, res: Response): void {
   //res.status(HttpStatus.created).location(`/produtos/${novo.id}`).json(novo);
 }
 
-export function substituirProduto(req: Request<{ id: string }>, res: Response) {
-  const idProduto = lerId(req.params.id);
+export function substituirPlano(req: Request<{ id: string }>, res: Response) {
+  const idPlano = lerId(req.params.id);
   const corpo: unknown = req.body;
 
-  if (!idProduto) {
+  if (!idPlano) {
     throw new ErroHttp(HttpStatus.badRequest, 'Id inválido');
   }
 
@@ -129,15 +129,15 @@ export function substituirProduto(req: Request<{ id: string }>, res: Response) {
     throw new ErroHttp(HttpStatus.invalidEntity, 'corpo inválido');
   }
 
-  const produto = repositorioProduto.substituir(idProduto, corpo);
+  const plano = repositorioPlano.substituir(idPlano, corpo);
 
-  if (!produto) {
-    throw new ErroHttp(HttpStatus.notFound, 'produto não encontrado');
+  if (!plano) {
+    throw new ErroHttp(HttpStatus.notFound, 'plano não encontrado');
   }
-  res.status(HttpStatus.ok).json(produto);
+  res.status(HttpStatus.ok).json(plano);
 }
 
-export function atualizarProduto(req: Request<{ id: string }>, res: Response): void {
+export function atualizarPlano(req: Request<{ id: string }>, res: Response): void {
   const id = lerId(req.params.id);
   const body: unknown = ehPlanoParcial(req.params);
 
@@ -149,13 +149,13 @@ export function atualizarProduto(req: Request<{ id: string }>, res: Response): v
     throw new ErroHttp(HttpStatus.invalidEntity, 'corpo inválido')
   }
 
-  const produtoAtualizado = repositorioProduto.atualizar(id, body);
+  const planoAtualizado = repositorioPlano.atualizar(id, body);
 
-  if (!produtoAtualizado) {
-    throw new ErroHttp(HttpStatus.notFound, 'produto não encontrado');
+  if (!planoAtualizado) {
+    throw new ErroHttp(HttpStatus.notFound, 'plano não encontrado');
   }
 
-  res.status(HttpStatus.ok).json(produtoAtualizado);
+  res.status(HttpStatus.ok).json(planoAtualizado);
 }
 
 export function remover(req: Request<{ id: string }>, res: Response): void {
@@ -165,8 +165,8 @@ export function remover(req: Request<{ id: string }>, res: Response): void {
     throw new ErroHttp(HttpStatus.badRequest, 'Id inválido');
   }
 
-  if (!repositorioProduto.remover(id)) {
-    throw new ErroHttp(HttpStatus.notFound, 'produto não encontrado');
+  if (!repositorioPlano.remover(id)) {
+    throw new ErroHttp(HttpStatus.notFound, 'plano não encontrado');
   }
 
   res.status(HttpStatus.noContent).end();

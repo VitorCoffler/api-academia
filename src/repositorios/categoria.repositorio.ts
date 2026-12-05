@@ -13,7 +13,6 @@ export function listar(): Categoria[] {
   return categorias;
 }
 
-
 export function listarFiltros(filtro:FiltroCategoria ): Pagina<Categoria> {
   const pagina = filtro.pagina;
   const limite = filtro.limite;

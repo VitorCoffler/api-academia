@@ -22,7 +22,9 @@ export function ehPlanoParcial(valor: unknown): valor is PlanosParcial {
     return (
         (typeof candidado.nome === 'string' || candidado.nome === undefined) &&
         (typeof candidado.valorMensal === 'number' || candidado.valorMensal === undefined) &&
-        (typeof candidado.duracaoMeses === 'number' || candidado.duracaoMeses === undefined)
+        (typeof candidado.duracaoMeses === 'number' || candidado.duracaoMeses === undefined) &&
+        (typeof candidado.descricao === 'string' || candidado.descricao === undefined) &&
+        (typeof candidado.ativo === 'boolean' || candidado.ativo === undefined)
     )
 }
 
@@ -36,7 +38,9 @@ export function ehPlanoNovo(valor:unknown): valor is PlanosNovo {
     return(
         typeof candidato.nome === 'string' &&
         typeof candidato.valorMensal === 'number' &&
-        typeof candidato.duracaoMeses === 'number'
+        typeof candidato.duracaoMeses === 'number' &&
+        typeof candidato.descricao === 'string' &&
+        typeof candidato.ativo === 'boolean'
     );
 }
 
@@ -55,7 +59,7 @@ export function lerInteiro(valor:unknown, padrao: number): number | undefined {
 }
 
 
-const CAMPOS_ORDENACAO: string[] = ['nome', 'preco', 'estoque'];
+const CAMPOS_ORDENACAO: string[] = ['nome', 'valorMensal', 'duracaoMeses'];
 
 export function ehCampoOrdenacao(valor:string): valor is CampoOrdenacao {
     return CAMPOS_ORDENACAO.includes(valor);

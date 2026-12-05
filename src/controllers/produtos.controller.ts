@@ -14,7 +14,7 @@ import {
   lerNumero,
   lerTexto,
   ehBoolean,
-} from "../validacao/produto.validacao";
+} from "../validacao/plano.validacao";
 import { ErroHttp } from "../middlewares/erros/erro-http";
 
 type RequisicaoComId = Request<{id:string}>;

@@ -5,7 +5,7 @@ import {
   FiltrosPlanos,
   Pagina,
 } from "../tipos/plano";
-import { ehPlanoNovo } from "../validacao/produto.validacao";
+import { ehPlanoNovo } from "../validacao/plano.validacao";
 
 const planos: Planos[] = [
   { id: 1, nome: "Plano Básico", valorMensal: 100, duracaoMeses: 1, descricao: "Acesso à musculação em horário comercial.", ativo: true },

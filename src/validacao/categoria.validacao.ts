@@ -10,4 +10,3 @@ export function ehCategoriaNova(valor: unknown):valor is CategoriaNova {
 
     return typeof candidato.nome === 'string';
 }
-

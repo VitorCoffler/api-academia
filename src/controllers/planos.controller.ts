@@ -35,7 +35,7 @@ export function listarPlanos(req: Request, res: Response): void {
   const precoMax = lerNumero(req.query.precoMax);
   const ordem = lerTexto(req.query.ordem);
   const direcao = lerTexto(req.query.direcao) ?? "asc";
-  const emEstoque = ehBoolean(req.query.emEstoque);
+  const ativo = ehBoolean(req.query.ativo);
 
   if (pagina === undefined || limite === undefined || limite > 100) {
     throw new ErroHttp(HttpStatus.badRequest,'pagina e limite devem ser inteiros positivos (limite máximo: 100)' );
@@ -53,8 +53,8 @@ export function listarPlanos(req: Request, res: Response): void {
     throw new ErroHttp(HttpStatus.badRequest, 'direcao deve ser asc ou desc');
   }
 
-  if (typeof emEstoque !== "boolean") {
-    throw new ErroHttp(HttpStatus.badRequest, 'emEstoque deve ser boolean')
+  if (typeof ativo !== "boolean") {
+    throw new ErroHttp(HttpStatus.badRequest, 'ativo deve ser boolean')
   }
 
   const resultado = repositorioPlano.pesquisar({
@@ -62,6 +62,7 @@ export function listarPlanos(req: Request, res: Response): void {
     precoMin,
     precoMax,
     ordem,
+    ativo,
     direcao,
     pagina,
     limite,
@@ -109,12 +110,12 @@ export function criarPlano(req: Request, res: Response): void {
     res.status(HttpStatus.badRequest).json({ erro: "Corpo inválido" });
   }
 
-  /*const novo: Planos = repositorioPlano.criar({
+  const novo: Planos = repositorioPlano.criar({
     ...(corpo as PlanosNovo),
-    estoque: 0,
-  });*/
+    duracaoMeses: 0,
+  });
 
-  //res.status(HttpStatus.created).location(`/produtos/${novo.id}`).json(novo);
+  res.status(HttpStatus.created).location(`/produtos/${novo.id}`).json(novo);
 }
 
 export function substituirPlano(req: Request<{ id: string }>, res: Response) {

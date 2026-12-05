@@ -65,10 +65,14 @@ export function ehCampoOrdenacao(valor:string): valor is CampoOrdenacao {
     return CAMPOS_ORDENACAO.includes(valor);
 }
 
-export function ehBoolean(valor:unknown): boolean {
-    if (valor == 'true') {
+export function ehBoolean(valor: unknown): boolean | undefined {
+    if (valor === 'true') {
         return true;
     }
 
-    return false;
+    if (valor === 'false') {
+        return false;
+    }
+
+    return undefined;
 }

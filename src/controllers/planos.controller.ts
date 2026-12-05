@@ -53,7 +53,7 @@ export function listarPlanos(req: Request, res: Response): void {
     throw new ErroHttp(HttpStatus.badRequest, 'direcao deve ser asc ou desc');
   }
 
-  if (typeof ativo !== "boolean") {
+  if (req.query.ativo !== undefined && typeof ativo !== "boolean") {
     throw new ErroHttp(HttpStatus.badRequest, 'ativo deve ser boolean')
   }
 

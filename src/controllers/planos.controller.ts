@@ -87,20 +87,14 @@ export function estatisticaPlanos(req: Request, res: Response): void {
 */
 
 
-export function buscarPlano(req: Request<{ id: string }>, res: Response): void {
-  const id = lerId(req.params.id);
+export async function buscarPlano(req: RequisicaoComId, res: Response): Promise<void> {
+    const plano = await repositorioPlano.buscarId(obterId(req));
 
-  if (id === undefined) {
-    throw new ErroHttp(HttpStatus.badRequest, "Id inválido");
-  }
+    if (!plano) {
+        throw new ErroHttp(HttpStatus.notFound, 'Plano não encontrado');
+    }
 
-  const plano = repositorioPlano.buscarId(id);
-
-  if (!plano) {
-    throw new ErroHttp(HttpStatus.notFound, "Plano não encontrado");
-  }
-
-  res.status(HttpStatus.ok).json(plano);
+    res.status(HttpStatus.ok).json(plano);
 }
 
 export function criarPlano(req: Request, res: Response): void {

@@ -1,0 +1,20 @@
+generator client {
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma"
+  moduleFormat  = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Plano {
+  id            Int      @id @default(autoincrement())
+  nome          String   @unique @db.VarChar(100)
+  valorMensal   Decimal  @db.Decimal(10, 2)
+  duracaoMeses  Int
+  descricao     String?  @db.VarChar(255)
+  ativo         Boolean  @default(true)
+
+  @@map("planos")
+}

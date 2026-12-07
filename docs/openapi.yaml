@@ -1,7 +1,7 @@
 openapi: 3.0.3
 
 info:
-  title: API de Produtos
+  title: API de Planos de Academia
   version: 1.0.0
   description: API RESTful da disciplina Desenvolvimento Backend II.
 
@@ -10,186 +10,331 @@ servers:
     description: Desenvolvimento
 
 tags:
-  - name: Produtos
-    description: Cadastro e consulta de produtos
+  - name: Planos
+    description: Cadastro e consulta de planos de academia
 
 components:
   schemas:
-    Produto:
+    Plano:
       type: object
-      required: [id, nome, preco, estoque]
+      required: [id, nome, valorMensal, duracaoMeses, ativo]
       properties:
-        id: { type: integer, readOnly: true, example: 1 }
-        nome: { type: string, example: Notebook }
-        preco: { type: number, example: 3500 }
-        estoque: { type: integer, example: 10 }
-        descricao: { type: string, example: Notebook para estudos }
+        id:
+          type: integer
+          readOnly: true
+          example: 1
+        nome:
+          type: string
+          example: Plano Premium
+        valorMensal:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          example: 120
+        duracaoMeses:
+          type: integer
+          minimum: 1
+          maximum: 24
+          example: 3
+        descricao:
+          type: string
+          example: Acesso completo à academia
+        ativo:
+          type: boolean
+          example: true
 
-    ProdutoNovo:
+    PlanoNovo:
       type: object
-      required: [nome, preco]
+      required: [nome, valorMensal, duracaoMeses, ativo]
       properties:
-        nome: { type: string, example: Teclado }
-        preco: { type: number, example: 250 }
-        estoque: { type: integer, default: 0, example: 30 }
-        descricao: { type: string }
-    ProdutoParcial:
-      type: object
-      properties:
-        nome: { type: string }
-        preco: { type: number, example: 4200 }
-        estoque: { type: integer }
-        descricao: { type: string }
+        nome:
+          type: string
+          example: Plano Black
+        valorMensal:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          example: 200
+        duracaoMeses:
+          type: integer
+          minimum: 1
+          maximum: 24
+          example: 12
+        descricao:
+          type: string
+          example: Acesso à musculação e piscina
+        ativo:
+          type: boolean
+          example: true
 
-    PaginaProdutos:
+    PlanoParcial:
+      type: object
+      properties:
+        nome:
+          type: string
+          example: Plano Básico Atualizado
+        valorMensal:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          example: 150
+        duracaoMeses:
+          type: integer
+          minimum: 1
+          maximum: 24
+          example: 6
+        descricao:
+          type: string
+        ativo:
+          type: boolean
+
+    PaginaPlanos:
       type: object
       properties:
         dados:
           type: array
-          items: { $ref: '#/components/schemas/Produto' }
-        total: { type: integer, example: 6 }
-        pagina: { type: integer, example: 1 }
-        limite: { type: integer, example: 10 }
+          items:
+            $ref: '#/components/schemas/Plano'
+        total:
+          type: integer
+          example: 6
+        pagina:
+          type: integer
+          example: 1
+        limite:
+          type: integer
+          example: 10
 
     Erro:
       type: object
       required: [erro]
       properties:
-        erro: { type: string, example: Produto não encontrado }
+        erro:
+          type: string
+          example: Plano não encontrado
 
   parameters:
-    IdProduto:
+    IdPlano:
       in: path
       name: id
       required: true
-      description: Identificador do produto
-      schema: { type: integer, minimum: 1, example: 1 }
+      description: Identificador do plano
+      schema:
+        type: integer
+        minimum: 1
+        example: 1
 
   responses:
     RequisicaoInvalida:
       description: Parâmetro malformado
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Erro' }
+          schema:
+            $ref: '#/components/schemas/Erro'
+
     NaoEncontrado:
-      description: Produto não encontrado
+      description: Plano não encontrado
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Erro' }
+          schema:
+            $ref: '#/components/schemas/Erro'
+
     TipoNaoSuportado:
       description: O corpo não foi enviado como application/json
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Erro' }
+          schema:
+            $ref: '#/components/schemas/Erro'
+
     EntidadeInvalida:
-      description: Corpo com campos ausentes ou de tipo inválido
+      description: Campos ausentes ou inválidos. A duração deve estar entre 1 e 24 meses e o valor mensal deve ser maior que zero.
       content:
         application/json:
-          schema: { $ref: '#/components/schemas/Erro' }
+          schema:
+            $ref: '#/components/schemas/Erro'
+
+    Conflito:
+      description: Nome de plano já cadastrado ou tentativa de remover um plano ativo
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
 
 paths:
-  /produtos:
+  /planos:
     get:
-      tags: [Produtos]
-      operationId: listarProdutos
-      summary: Lista os produtos, com filtros e paginação
+      tags: [Planos]
+      operationId: listarPlanos
+      summary: Lista os planos, com filtros e paginação
       parameters:
-        - { in: query, name: busca, schema: { type: string } }
-        - { in: query, name: precoMin, schema: { type: number } }
-        - { in: query, name: precoMax, schema: { type: number } }
-        - { in: query, name: ordem, schema: { type: string, enum: [nome, preco, estoque] } }
-        - { in: query, name: direcao, schema: { type: string, enum: [asc, desc], default: asc } }
-        - { in: query, name: pagina, schema: { type: integer, minimum: 1, default: 1 } }
-        - { in: query, name: limite, schema: { type: integer, minimum: 1, maximum: 100, default: 10 } }
+        - in: query
+          name: busca
+          schema:
+            type: string
+        - in: query
+          name: precoMin
+          schema:
+            type: number
+        - in: query
+          name: precoMax
+          schema:
+            type: number
+        - in: query
+          name: ativo
+          schema:
+            type: boolean
+        - in: query
+          name: ordem
+          schema:
+            type: string
+            enum: [nome, valorMensal, duracaoMeses]
+        - in: query
+          name: direcao
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+        - in: query
+          name: pagina
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - in: query
+          name: limite
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 10
       responses:
         '200':
-          description: Página de produtos
+          description: Página de planos
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/PaginaProdutos' }
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
+              schema:
+                $ref: '#/components/schemas/PaginaPlanos'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+
     post:
-      tags: [Produtos]
-      operationId: criarProduto
-      summary: Cria um produto
+      tags: [Planos]
+      operationId: criarPlano
+      summary: Cadastra um novo plano
+      description: O nome deve ser único, o valor mensal maior que zero e a duração deve estar entre 1 e 24 meses.
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/ProdutoNovo' }
+            schema:
+              $ref: '#/components/schemas/PlanoNovo'
       responses:
         '201':
-          description: Produto criado
+          description: Plano criado
           headers:
             Location:
-              description: URI do novo produto
-              schema: { type: string, example: /produtos/7 }
+              description: URI do novo plano
+              schema:
+                type: string
+                example: /planos/7
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Produto' }
-        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
-        '422': { $ref: '#/components/responses/EntidadeInvalida' }
-  /produtos/{id}:
+              schema:
+                $ref: '#/components/schemas/Plano'
+        '415':
+          $ref: '#/components/responses/TipoNaoSuportado'
+        '422':
+          $ref: '#/components/responses/EntidadeInvalida'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
+  /planos/{id}:
     parameters:
-      - $ref: '#/components/parameters/IdProduto'
-    
+      - $ref: '#/components/parameters/IdPlano'
+
     get:
-      tags: [Produtos]
-      operationId: buscarProduto
-      summary: Busca um produto pelo id
+      tags: [Planos]
+      operationId: buscarPlano
+      summary: Busca um plano pelo ID
       responses:
         '200':
-          description: Produto encontrado
+          description: Plano encontrado
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Produto' }
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '404': { $ref: '#/components/responses/NaoEncontrado' }
+              schema:
+                $ref: '#/components/schemas/Plano'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
 
     put:
-      tags: [Produtos]
-      operationId: substituirProduto
-      summary: Substitui um produto por completo
+      tags: [Planos]
+      operationId: substituirPlano
+      summary: Substitui um plano por completo
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/ProdutoNovo' }
+            schema:
+              $ref: '#/components/schemas/PlanoNovo'
       responses:
         '200':
-          description: Produto substituído
+          description: Plano substituído
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Produto' }
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '404': { $ref: '#/components/responses/NaoEncontrado' }
-        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
-        '422': { $ref: '#/components/responses/EntidadeInvalida' }
+              schema:
+                $ref: '#/components/schemas/Plano'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '415':
+          $ref: '#/components/responses/TipoNaoSuportado'
+        '422':
+          $ref: '#/components/responses/EntidadeInvalida'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
     patch:
-      tags: [Produtos]
-      operationId: atualizarProduto
-      summary: Atualiza parte de um produto
+      tags: [Planos]
+      operationId: atualizarPlano
+      summary: Atualiza parte de um plano
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/ProdutoParcial' }
+            schema:
+              $ref: '#/components/schemas/PlanoParcial'
       responses:
         '200':
-          description: Produto atualizado
+          description: Plano atualizado
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/Produto' }
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '404': { $ref: '#/components/responses/NaoEncontrado' }
-        '415': { $ref: '#/components/responses/TipoNaoSuportado' }
-        '422': { $ref: '#/components/responses/EntidadeInvalida' }
+              schema:
+                $ref: '#/components/schemas/Plano'
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '415':
+          $ref: '#/components/responses/TipoNaoSuportado'
+        '422':
+          $ref: '#/components/responses/EntidadeInvalida'
+        '409':
+          $ref: '#/components/responses/Conflito'
+
     delete:
-      tags: [Produtos]
-      operationId: removerProduto
-      summary: Remove um produto
+      tags: [Planos]
+      operationId: removerPlano
+      summary: Remove um plano
+      description: Um plano ativo não pode ser removido. Desative-o antes de tentar removê-lo.
       responses:
         '204':
-          description: Produto removido (sem corpo)
-        '400': { $ref: '#/components/responses/RequisicaoInvalida' }
-        '404': { $ref: '#/components/responses/NaoEncontrado' }
+          description: Plano removido (sem corpo)
+        '400':
+          $ref: '#/components/responses/RequisicaoInvalida'
+        '404':
+          $ref: '#/components/responses/NaoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflito'

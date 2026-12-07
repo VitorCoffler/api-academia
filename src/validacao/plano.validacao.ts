@@ -20,9 +20,11 @@ export function ehPlanoParcial(valor: unknown): valor is PlanosParcial {
     const candidado = valor as Record<string, unknown>;
 
     return (
-        (candidado.nome === String || candidado.nome === undefined) &&
-        (candidado.preco === Number || candidado.preco === undefined) &&
-        (candidado.estoque === Number || candidado.estoque === undefined)
+        (typeof candidado.nome === 'string' || candidado.nome === undefined) &&
+        (typeof candidado.valorMensal === 'number' || candidado.valorMensal === undefined) &&
+        (typeof candidado.duracaoMeses === 'number' || candidado.duracaoMeses === undefined) &&
+        (typeof candidado.descricao === 'string' || candidado.descricao === undefined) &&
+        (typeof candidado.ativo === 'boolean' || candidado.ativo === undefined)
     )
 }
 
@@ -35,7 +37,10 @@ export function ehPlanoNovo(valor:unknown): valor is PlanosNovo {
 
     return(
         typeof candidato.nome === 'string' &&
-        typeof candidato.preco === 'number'
+        typeof candidato.valorMensal === 'number' &&
+        typeof candidato.duracaoMeses === 'number' &&
+        typeof candidato.descricao === 'string' &&
+        typeof candidato.ativo === 'boolean'
     );
 }
 
@@ -54,16 +59,20 @@ export function lerInteiro(valor:unknown, padrao: number): number | undefined {
 }
 
 
-const CAMPOS_ORDENACAO: string[] = ['nome', 'preco', 'estoque'];
+const CAMPOS_ORDENACAO: string[] = ['nome', 'valorMensal', 'duracaoMeses'];
 
 export function ehCampoOrdenacao(valor:string): valor is CampoOrdenacao {
     return CAMPOS_ORDENACAO.includes(valor);
 }
 
-export function ehBoolean(valor:unknown): boolean {
-    if (valor == 'true') {
+export function ehBoolean(valor: unknown): boolean | undefined {
+    if (valor === 'true') {
         return true;
     }
 
-    return false;
+    if (valor === 'false') {
+        return false;
+    }
+
+    return undefined;
 }

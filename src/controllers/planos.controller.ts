@@ -1,9 +1,7 @@
-import express, { type Request, type Response } from "express";
-import * as repositorioPlano from "../repositorios/planos.repositorio";
-import { tratarErros } from "../middlewares/tratar-erros";
-import { exigirJson } from "../middlewares/exigir-json";
-import { registrarRequisicao } from "../middlewares/registrar-requisicao";
-import {Planos, PlanosParcial, PlanosNovo } from "../tipos/plano";
+
+import { type Request, type Response } from "express";
+import * as servico from '../services/planos.service';
+import { PlanosParcial, FiltrosPlanos } from "../tipos/plano";
 import { HttpStatus } from "../tipos/http";
 import {
   ehPlanoNovo,
@@ -17,160 +15,143 @@ import {
 } from "../validacao/plano.validacao";
 import { ErroHttp } from "../middlewares/erros/erro-http";
 
-type RequisicaoComId = Request<{id:string}>;
+type RequisicaoComId = Request<{ id: string }>;
 
-export function obterId(req:RequisicaoComId):number {
+// ---------- Leitura de HTTP ----------
+
+export function obterId(req: RequisicaoComId): number {
     const id = lerId(req.params.id);
 
     if (id === undefined) {
         throw new ErroHttp(HttpStatus.badRequest, 'id inválido');
     }
+
     return id;
 }
 
-export function listarPlanos(req: Request, res: Response): void {
-  const pagina = lerInteiro(req.query.pagina, 1);
-  const limite = lerInteiro(req.query.limite, 10);
-  const precoMin = lerNumero(req.query.precoMin);
-  const precoMax = lerNumero(req.query.precoMax);
-  const ordem = lerTexto(req.query.ordem);
-  const direcao = lerTexto(req.query.direcao) ?? "asc";
-  const ativo = ehBoolean(req.query.ativo);
+export function obterFiltros(query: Request["query"]): FiltrosPlanos {
+    const pagina = lerInteiro(query.pagina, 1);
+    const limite = lerInteiro(query.limite, 10);
+    const precoMin = lerNumero(query.precoMin);
+    const precoMax = lerNumero(query.precoMax);
+    const ordem = lerTexto(query.ordem);
+    const direcao = lerTexto(query.direcao) ?? "asc";
+    const ativo = ehBoolean(query.ativo);
 
-  if (pagina === undefined || limite === undefined || limite > 100) {
-    throw new ErroHttp(HttpStatus.badRequest,'pagina e limite devem ser inteiros positivos (limite máximo: 100)' );
-  }
+    if (pagina === undefined || limite === undefined || limite > 100) {
+        throw new ErroHttp(
+            HttpStatus.badRequest,
+            'pagina e limite devem ser inteiros positivos (limite máximo: 100)'
+        );
+    }
 
-  if (Number.isNaN(precoMin) || Number.isNaN(precoMax)) {
-    throw new ErroHttp(HttpStatus.badRequest, 'precoMin e precoMax devem ser números');
-  }
+    if (Number.isNaN(precoMin) || Number.isNaN(precoMax)) {
+        throw new ErroHttp(
+            HttpStatus.badRequest,
+            'precoMin e precoMax devem ser números'
+        );
+    }
 
-  if (ordem !== undefined && !ehCampoOrdenacao(ordem)) {
-    throw new ErroHttp(HttpStatus.badRequest, 'ordem deve ser nome, preco ou estoque');
-  }
+    if (ordem !== undefined && !ehCampoOrdenacao(ordem)) {
+        throw new ErroHttp(
+            HttpStatus.badRequest,
+            'ordem inválida'
+        );
+    }
 
-  if (direcao !== "asc" && direcao !== "desc") {
-    throw new ErroHttp(HttpStatus.badRequest, 'direcao deve ser asc ou desc');
-  }
+    if (direcao !== "asc" && direcao !== "desc") {
+        throw new ErroHttp(
+            HttpStatus.badRequest,
+            'direcao deve ser asc ou desc'
+        );
+    }
 
-  if (req.query.ativo !== undefined && typeof ativo !== "boolean") {
-    throw new ErroHttp(HttpStatus.badRequest, 'ativo deve ser boolean')
-  }
+    if (query.ativo !== undefined && typeof ativo !== "boolean") {
+        throw new ErroHttp(
+            HttpStatus.badRequest,
+            'ativo deve ser boolean'
+        );
+    }
 
-  const resultado = repositorioPlano.pesquisar({
-    busca: lerTexto(req.query.busca),
-    precoMin,
-    precoMax,
-    ordem,
-    ativo,
-    direcao,
-    pagina,
-    limite,
-  });
-
-  res.status(HttpStatus.ok).json(resultado);
+    return {
+        busca: lerTexto(query.busca),
+        precoMin,
+        precoMax,
+        ordem,
+        ativo,
+        direcao,
+        pagina,
+        limite,
+    };
 }
 
+// ---------- Handlers ----------
 
-export async function estatisticaPlanos(
-  req: Request,
-  res: Response
-): Promise<void> {
-  const planos = await repositorioPlano.listar();
+export async function listarPlanos(req: Request, res: Response): Promise<void> {
+    const resultado = await servico.pesquisar(obterFiltros(req.query));
 
-  const valorEmEstoque = planos.reduce(
-    (total, plano) => total + Number(plano.valorMensal) * plano.duracaoMeses,
-    0
-  );
-
-  res.status(HttpStatus.ok).json({
-    total: planos.length,
-    valorEmEstoque
-  });
+    res.status(HttpStatus.ok).json(resultado);
 }
-
-/*function listarPlanos(req: Request, res: Response): void {
-  res.status(httpStatus.ok).json(repositorioPlano.listar());
-}
-*/
-
 
 export async function buscarPlano(req: RequisicaoComId, res: Response): Promise<void> {
-    const plano = await repositorioPlano.buscar(obterId(req));
-
-    if (!plano) {
-        throw new ErroHttp(HttpStatus.notFound, 'Plano não encontrado');
-    }
+    const plano = await servico.buscar(obterId(req));
 
     res.status(HttpStatus.ok).json(plano);
 }
 
 export async function criarPlano(req: Request, res: Response): Promise<void> {
-  const corpo: unknown = req.body;
+    const corpo: unknown = req.body;
 
-  if (!ehPlanoNovo(corpo)) {
-    res.status(HttpStatus.badRequest).json({ erro: "Corpo inválido" });
-  }
+    if (!ehPlanoNovo(corpo)) {
+        throw new ErroHttp(
+            HttpStatus.invalidEntity,
+            'Campos obrigatórios: nome, valorMensal e duracaoMeses'
+        );
+    }
 
-  const novo: Planos = await repositorioPlano.criar({
-    ...(corpo as PlanosNovo),
-    duracaoMeses: 0,
-  });
+    const novo = await servico.criar(corpo);
 
-  res.status(HttpStatus.created).location(`/produtos/${novo.id}`).json(novo);
+    res.status(HttpStatus.created)
+        .location(`/planos/${novo.id}`)
+        .json(novo);
 }
 
-export function substituirPlano(req: Request<{ id: string }>, res: Response) {
-  const idPlano = lerId(req.params.id);
-  const corpo: unknown = req.body;
+export async function substituirPlano(req: RequisicaoComId, res: Response): Promise<void> {
+    const id = obterId(req);
+    const corpo: unknown = req.body;
 
-  if (!idPlano) {
-    throw new ErroHttp(HttpStatus.badRequest, 'Id inválido');
-  }
+    if (!ehPlanoNovo(corpo)) {
+        throw new ErroHttp(
+            HttpStatus.invalidEntity,
+            'Campos obrigatórios: nome, valorMensal e duracaoMeses'
+        );
+    }
 
-  if (!ehPlanoNovo(corpo)) {
-    throw new ErroHttp(HttpStatus.invalidEntity, 'corpo inválido');
-  }
-
-  const plano = repositorioPlano.substituir(idPlano, corpo);
-
-  if (!plano) {
-    throw new ErroHttp(HttpStatus.notFound, 'plano não encontrado');
-  }
-  res.status(HttpStatus.ok).json(plano);
+    res.status(HttpStatus.ok).json(await servico.substituir(id, corpo));
 }
 
-export function atualizarPlano(req: Request<{ id: string }>, res: Response): void {
-  const id = lerId(req.params.id);
-  const body: unknown = ehPlanoParcial(req.params);
+export async function atualizarPlano(req: RequisicaoComId, res: Response): Promise<void> {
+    const id = obterId(req);
+    const corpo: unknown = req.body;
 
-  if (!id) {
-    throw new ErroHttp(HttpStatus.badRequest, 'Id inválido');
-  }
+    if (!ehPlanoParcial(corpo)) {
+        throw new ErroHttp(
+            HttpStatus.invalidEntity,
+            'Campos com tipo inválido'
+        );
+    }
 
-  if (!body) {
-    throw new ErroHttp(HttpStatus.invalidEntity, 'corpo inválido')
-  }
-
-  const planoAtualizado = repositorioPlano.atualizar(id, body);
-
-  if (!planoAtualizado) {
-    throw new ErroHttp(HttpStatus.notFound, 'plano não encontrado');
-  }
-
-  res.status(HttpStatus.ok).json(planoAtualizado);
+    res.status(HttpStatus.ok).json(
+        await servico.atualizar(id, corpo as PlanosParcial)
+    );
 }
 
-export function remover(req: Request<{ id: string }>, res: Response): void {
-  const id = lerId(req.params.id);
+export async function remover(req: RequisicaoComId, res: Response): Promise<void> {
+    await servico.remover(obterId(req));
 
-  if (!id) {
-    throw new ErroHttp(HttpStatus.badRequest, 'Id inválido');
-  }
+    res.status(HttpStatus.noContent).end();
+}
 
-  if (!repositorioPlano.remover(id)) {
-    throw new ErroHttp(HttpStatus.notFound, 'plano não encontrado');
-  }
-
-  res.status(HttpStatus.noContent).end();
+export async function estatisticaPlanos(req: Request, res: Response): Promise<void> {
+    res.status(HttpStatus.ok).json(await servico.estatisticas());
 }

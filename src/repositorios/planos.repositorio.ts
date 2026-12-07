@@ -37,6 +37,12 @@ export async function criar(dados: PlanosNovo): Promise<Planos> {
   });
   return paraProduto(registro);
 }
+
+export async function buscarPorNome(nome: string): Promise<Planos | undefined> {
+  const registro = await prisma.plano.findFirst({ where: { nome } });
+  return registro ? paraProduto(registro) : undefined;
+}
+
 export async function substituir(id: number, dados: PlanosNovo): Promise<Planos | undefined> {
   if (!(await buscar(id))) {
     return undefined;

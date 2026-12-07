@@ -5,6 +5,7 @@ export enum HttpStatus{
     notFound = 404,
     badRequest = 400,
     methodNotAllowed = 405,
+    conflito = 409,
     bigContent = 413,
     typeNotSuported = 415,
     internalError = 500,

@@ -1,9 +1,9 @@
 import { prisma } from '../config/banco';
-import { Produto as ProdutoBanco } from '../generated/prisma/client';
-import { FiltrosProduto, Pagina, Produto, ProdutoNovo, ProdutoParcial } from '^./tipos/produto';
+import { Plano as ProdutoBanco } from '../generated/prisma/client';
+import { FiltrosPlanos, Pagina, Planos, PlanosNovo, PlanosParcial } from '../tipos/plano';
 
 // Mapeia o registro do banco para o tipo da aplicação (Aula 16)
-function paraProduto(registro: ProdutoBanco): Produto {
+function paraProduto(registro: ProdutoBanco): Planos {
 
   return {
     id: registro.id,
@@ -15,76 +15,79 @@ function paraProduto(registro: ProdutoBanco): Produto {
   };
 }
 
-export async function listar(): Promise<Produto[]> {
-  const registros = await prisma.produto.findMany({ orderBy: { id: 'asc' } });
+export async function listar(): Promise<Planos[]> {
+  const registros = await prisma.plano.findMany({ orderBy: { id: 'asc' } });
   return registros.map(paraProduto);
 }
 
-export async function buscar(id: number): Promise<Produto | undefined> {
-  const registro = await prisma.produto.findUnique({ where: { id } });
+export async function buscar(id: number): Promise<Planos | undefined> {
+  const registro = await prisma.plano.findUnique({ where: { id } });
   return registro ? paraProduto(registro) : undefined;
 }
 
-export async function criar(dados: ProdutoNovo): Promise<Produto> {
-  const registro = await prisma.produto.create({
+export async function criar(dados: PlanosNovo): Promise<Planos> {
+  const registro = await prisma.plano.create({
     data: {
       nome: dados.nome,
-      preco: dados.preco,
-      estoque: dados.estoque,
+      valorMensal: dados.valorMensal,
+      duracaoMeses: dados.duracaoMeses,
       descricao: dados.descricao,
+      ativo: dados.ativo,
     },
   });
   return paraProduto(registro);
 }
-export async function substituir(id: number, dados: ProdutoNovo): Promise<Produto | undefined> {
+export async function substituir(id: number, dados: PlanosNovo): Promise<Planos | undefined> {
   if (!(await buscar(id))) {
     return undefined;
   }
-  const registro = await prisma.produto.update({
+  const registro = await prisma.plano.update({
     where: { id },
     data: {
       nome: dados.nome,
-      preco: dados.preco,
-      estoque: dados.estoque,
+      valorMensal: dados.valorMensal,
+      duracaoMeses: dados.duracaoMeses,
       descricao: dados.descricao ?? null, // PUT: o que não veio é apagado
+      ativo: dados.ativo,
     },
   });
   return paraProduto(registro);
 }
 
-export async function atualizar(id: number, dados: ProdutoParcial): Promise<Produto | undefined> {
+export async function atualizar(id: number, dados: PlanosParcial): Promise<Planos | undefined> {
   if (!(await buscar(id))) {
     return undefined;
   }
-  const registro = await prisma.produto.update({
+  const registro = await prisma.plano.update({
     where: { id },
     data: {
       nome: dados.nome,
-      preco: dados.preco,
-      estoque: dados.estoque,
+      valorMensal: dados.valorMensal,
+      duracaoMeses: dados.duracaoMeses,
       descricao: dados.descricao, // PATCH: undefined não altera a coluna
+      ativo: dados.ativo,
     },
   });
   return paraProduto(registro);
 }
 export async function remover(id: number): Promise<boolean> {
-  const resultado = await prisma.produto.deleteMany({ where: { id } });
+  const resultado = await prisma.plano.deleteMany({ where: { id } });
   return resultado.count > 0;
 }
 
-export async function pesquisar(filtros: FiltrosProduto): Promise<Pagina<Produto>> {
+export async function pesquisar(filtros: FiltrosPlanos): Promise<Pagina<Planos>> {
   const where = {
     nome: filtros.busca ? { contains: filtros.busca } : undefined,
-    preco: { gte: filtros.precoMin, lte: filtros.precoMax },
+    // valorMensal: { gte: filtros.valorMin, lte: filtros.valorMax },
   };
   const [registros, total] = await Promise.all([
-    prisma.produto.findMany({
+    prisma.plano.findMany({
       where,
       orderBy: filtros.ordem ? { [filtros.ordem]: filtros.direcao } : { id: 'asc' },
       skip: (filtros.pagina - 1) * filtros.limite,
       take: filtros.limite,
     }),
-    prisma.produto.count({ where }),
+    prisma.plano.count({ where }),
   ]);
   return {
     dados: registros.map(paraProduto),

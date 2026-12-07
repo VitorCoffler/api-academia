@@ -1,16 +1,31 @@
 import { prisma } from '../src/config/banco';
-const produtos = [
-    { nome: 'Notebook', preco: 3500, estoque: 10 },
-    { nome: 'Mouse', preco: 80, estoque: 50 },
-    { nome: 'Teclado', preco: 250, estoque: 30 },
-    { nome: 'Monitor', preco: 1200, estoque: 15 },
-    { nome: 'Mouse Pad', preco: 40, estoque: 100 },
-    { nome: 'Webcam', preco: 300, estoque: 0 },
+const planos = [
+    {
+        nome: "Plano Básico",
+        valorMensal: 100,
+        duracaoMeses: 1,
+        descricao: "Acesso à musculação em horário comercial.",
+        ativo: true,
+    },
+    {
+        nome: "Plano Premium",
+        valorMensal: 280,
+        duracaoMeses: 3,
+        descricao: "Musculação e acesso livre aos equipamentos.",
+        ativo: true,
+    },
+    {
+        nome: "Plano Black",
+        valorMensal: 200,
+        duracaoMeses: 1,
+        descricao: "Acesso à musculação, piscina e sauna.",
+        ativo: true,
+    },
 ];
 async function semear(): Promise<void> {
     await prisma.plano.deleteMany(); // começa do zero
-    await prisma.produto.createMany({ data: produtos });
-    console.log(`${produtos.length} produtos cadastrados.`);
+    await prisma.plano.createMany({ data: planos });
+    console.log(`${planos.length} planos cadastrados.`);
 }
 semear()
     .catch((erro) => {

@@ -72,13 +72,21 @@ export function listarPlanos(req: Request, res: Response): void {
 }
 
 
-export function estatisticaPlanos(req: Request, res: Response): void {
-  const valorEmEstoque = repositorioPlano
-    .listar()
-    .reduce((total, plano) => total + plano.valorMensal * plano.duracaoMeses, 0);
-  res
-    .status(HttpStatus.ok)
-    .json({ Total: repositorioPlano.listar().length, valorEmEstoque });
+export async function estatisticaPlanos(
+  req: Request,
+  res: Response
+): Promise<void> {
+  const planos = await repositorioPlano.listar();
+
+  const valorEmEstoque = planos.reduce(
+    (total, plano) => total + Number(plano.valorMensal) * plano.duracaoMeses,
+    0
+  );
+
+  res.status(HttpStatus.ok).json({
+    total: planos.length,
+    valorEmEstoque
+  });
 }
 
 /*function listarPlanos(req: Request, res: Response): void {
@@ -88,7 +96,7 @@ export function estatisticaPlanos(req: Request, res: Response): void {
 
 
 export async function buscarPlano(req: RequisicaoComId, res: Response): Promise<void> {
-    const plano = await repositorioPlano.buscarId(obterId(req));
+    const plano = await repositorioPlano.buscar(obterId(req));
 
     if (!plano) {
         throw new ErroHttp(HttpStatus.notFound, 'Plano não encontrado');
@@ -97,14 +105,14 @@ export async function buscarPlano(req: RequisicaoComId, res: Response): Promise<
     res.status(HttpStatus.ok).json(plano);
 }
 
-export function criarPlano(req: Request, res: Response): void {
+export async function criarPlano(req: Request, res: Response): Promise<void> {
   const corpo: unknown = req.body;
 
   if (!ehPlanoNovo(corpo)) {
     res.status(HttpStatus.badRequest).json({ erro: "Corpo inválido" });
   }
 
-  const novo: Planos = repositorioPlano.criar({
+  const novo: Planos = await repositorioPlano.criar({
     ...(corpo as PlanosNovo),
     duracaoMeses: 0,
   });

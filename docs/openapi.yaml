@@ -1,4 +1,3 @@
-
 openapi: 3.0.3
 
 info:
@@ -29,6 +28,8 @@ components:
           example: Plano Premium
         valorMensal:
           type: number
+          minimum: 0
+          exclusiveMinimum: true
           example: 120
         duracaoMeses:
           type: integer
@@ -51,6 +52,8 @@ components:
           example: Plano Black
         valorMensal:
           type: number
+          minimum: 0
+          exclusiveMinimum: true
           example: 200
         duracaoMeses:
           type: integer
@@ -72,6 +75,8 @@ components:
           example: Plano Básico Atualizado
         valorMensal:
           type: number
+          minimum: 0
+          exclusiveMinimum: true
           example: 150
         duracaoMeses:
           type: integer
@@ -142,7 +147,7 @@ components:
             $ref: '#/components/schemas/Erro'
 
     EntidadeInvalida:
-      description: Campos ausentes ou inválidos. A duração deve estar entre 1 e 24 meses.
+      description: Campos ausentes ou inválidos. A duração deve estar entre 1 e 24 meses e o valor mensal deve ser maior que zero.
       content:
         application/json:
           schema:
@@ -216,7 +221,7 @@ paths:
       tags: [Planos]
       operationId: criarPlano
       summary: Cadastra um novo plano
-      description: O nome deve ser único e a duração deve estar entre 1 e 24 meses.
+      description: O nome deve ser único, o valor mensal maior que zero e a duração deve estar entre 1 e 24 meses.
       requestBody:
         required: true
         content:
@@ -323,7 +328,7 @@ paths:
       tags: [Planos]
       operationId: removerPlano
       summary: Remove um plano
-      description: Um plano ativo não pode ser removido.
+      description: Um plano ativo não pode ser removido. Desative-o antes de tentar removê-lo.
       responses:
         '204':
           description: Plano removido (sem corpo)
